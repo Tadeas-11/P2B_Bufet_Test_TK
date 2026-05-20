@@ -168,11 +168,11 @@ function odeslatObjednavku() {
     text += `Telefon: ${telefon}`;
 
     // ✅ ODESLÁNÍ NA TVŮJ EMAIL
-    let mailto =
-        "mailto:krsek.tadeas@kostka-skola.cz"
-        + "?subject=" + encodeURIComponent("Objednávka bufet")
-        + "&body=" + encodeURIComponent(text);
-
+   let mailto =
+    "mailto:krsek.tadeas@kostka-skola.cz"
+    + "?subject=" + encodeURIComponent("Objednávka bufet")
+    + "&body=" + encodeURIComponent(text);
+``
     window.location.href = mailto;
 }
 
