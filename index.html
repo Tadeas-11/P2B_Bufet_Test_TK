@@ -50,3 +50,136 @@ button {
 
 <div id="items"></div>
 
+<div id="celkem">Celková cena: 0 Kč</div>
+<div id="pocet">Počet kusů: 0</div>
+
+<!-- ✅ POVINNÁ POLE -->
+<p><b>VAŠE JMÉNO</b></p>
+<input type="text" id="jmeno" placeholder="Příjmení Jméno">
+
+<p><b>TELEFON</b></p>
+<input type="tel" id="telefon" placeholder="+420 000 000 000">
+
+<button onclick="odeslatObjednavku()">ODESLAT OBJEDNÁVKU</button>
+
+</div>
+
+<script>
+
+let items = [];
+
+async function loadCSV() {
+    const response = await fetch("data_bufet.csv?t=" + Date.now());
+    const text = await response.text();
+    parseCSV(text);
+    renderItems();
+}
+
+function parseCSV(text) {
+    const lines = text.split("\n");
+
+    for (let i = 1; i < lines.length; i++) {
+        const [nazev, cena] = lines[i].split(";");
+        if (!nazev) continue;
+
+        items.push({
+            nazev: nazev.trim(),
+            cena: parseFloat(cena),
+            mnozstvi: 0
+        });
+    }
+}
+
+function renderItems() {
+    const el = document.getElementById("items");
+
+    items.forEach((item, i) => {
+        el.innerHTML += `
+        <div class="item">
+            <span>${item.nazev} (${item.cena} Kč)</span>
+            <input type="number" min="0" value="0"
+             onchange="updateItem(${i}, this.value)">
+        </div>`;
+    });
+}
+
+function updateItem(i, val) {
+    items[i].mnozstvi = parseInt(val) || 0;
+    updateSummary();
+}
+
+function updateSummary() {
+    let cena = 0;
+    let kusy = 0;
+
+    items.forEach(i => {
+        cena += i.cena * i.mnozstvi;
+        kusy += i.mnozstvi;
+    });
+
+    document.getElementById("celkem").innerText =
+        "Celková cena: " + cena + " Kč";
+
+    document.getElementById("pocet").innerText =
+        "Počet kusů: " + kusy;
+}
+
+
+// ==============================
+// ✅ EMAIL S CENAMI
+// ==============================
+function odeslatObjednavku() {
+
+    let jmeno = document.getElementById("jmeno").value.trim();
+    let telefon = document.getElementById("telefon").value.trim();
+
+    if (!jmeno || !telefon) {
+        alert("Vyplň jméno a telefon!");
+        return;
+    }
+
+    let vybrane = items.filter(i => i.mnozstvi > 0);
+
+    if (vybrane.length === 0) {
+        alert("Nevybral jsi žádné položky!");
+        return;
+    }
+
+    let text = "OBJEDNÁVKA:\n\n";
+
+    let celkem = 0;
+    let kusy = 0;
+
+    vybrane.forEach(i => {
+        let cena = i.cena * i.mnozstvi;
+
+        // ✅ DETAIL S CENOU
+        text += `${i.nazev} - ${i.mnozstvi} ks × ${i.cena} Kč = ${cena} Kč\n`;
+
+        celkem += cena;
+        kusy += i.mnozstvi;
+    });
+
+    text += "\n----------------------\n";
+    text += `Celkem kusů: ${kusy}\n`;
+    text += `Celková cena: ${celkem} Kč\n\n`;
+
+    text += `Jméno: ${jmeno}\n`;
+    text += `Telefon: ${telefon}`;
+
+    // ✅ ODESLÁNÍ NA TVŮJ EMAIL
+    let mailto =
+        "mailto:krsek.tadeas@kostka-skola.cz"
+        + "?subject=" + encodeURIComponent("Objednávka bufet")
+        + "&body=" + encodeURIComponent(text);
+
+    window.location.href = mailto;
+}
+
+// start
+loadCSV();
+
+</script>
+
+</body>
+</html>
